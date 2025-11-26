@@ -13,19 +13,21 @@ app.use(express.json());
 const PORT = process.env.PORT || 5000;
 
 // Import routes
-const authRoutes = require("./routes/authRoutes");
 const clientRoutes = require("./routes/clientRoutes");
 const staffRoutes = require("./routes/staffRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const membershipRoutes = require("./routes/membershipRoutes");
 const billRoutes = require("./routes/billRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
+const clientMembershipServiceRoutes = require("./routes/clientMembershipServiceRoutes");
 
-app.use("/api/auth", authRoutes);
 app.use("/api/clients", clientRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/memberships", membershipRoutes);
 app.use("/api/bills", billRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/client-membership-services", clientMembershipServiceRoutes);
 
 async function start() {
   try {

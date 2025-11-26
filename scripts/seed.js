@@ -7,7 +7,6 @@
 
 require("dotenv").config();
 const mongoose = require("mongoose");
-const User = require("../models/User");
 const Service = require("../models/Service");
 const Membership = require("../models/Membership");
 
@@ -126,46 +125,85 @@ const services = [
 
 const memberships = [
   {
-    name: "Cindrella Silver",
+    name: "Cream/Gel/Premium Oil Therapy",
     price: 5999,
+    timing: "60 Min.",
+    spa_sessions: 5,
+    jacuzzi: 0,
+    hamam: 0,
+    therapy_details: "45 Min. Therapy + 15 Min. Shower",
+    therapy_type: "Cream/Gel/Premium Oil Therapy",
     durationMonths: 1,
-    benefits: [
-      "Cream/Gel/Premium Oil Therapy (60 Min)",
-      "SPA 45 Min Therapy + 15 Min Shower",
-    ],
+    sessions: 5,
+    benefits: ["5 SPA sessions", "45 Min Therapy + 15 Min Shower"],
   },
   {
-    name: "Cindrella Gold",
+    name: "Cream/Gel/Premium Oil Therapy",
     price: 7999,
-    durationMonths: 3,
+    timing: "60 Min.",
+    spa_sessions: 5,
+    jacuzzi: 1,
+    hamam: 1,
+    therapy_details: "45 Min. Therapy + 15 Min. Shower",
+    therapy_type: "Cream/Gel/Premium Oil Therapy",
+    durationMonths: 1,
+    sessions: 5,
     benefits: [
-      "5 SPA 45 Min Therapy + 15 Min Shower",
-      "1 Jacuzzi / 1 Hamam included",
+      "5 SPA sessions",
+      "45 Min Therapy + 15 Min Shower",
+      "1 Jacuzzi + 1 Hamam Include",
     ],
   },
   {
-    name: "Cindrella Platinum",
+    name: "Cream/Gel/Premium Oil Therapy",
     price: 9999,
-    durationMonths: 6,
+    timing: "60 Min.",
+    spa_sessions: 8,
+    jacuzzi: 1,
+    hamam: 1,
+    therapy_details: "45 Min. Therapy + 15 Min. Shower",
+    therapy_type: "Cream/Gel/Premium Oil Therapy",
+    durationMonths: 3,
+    sessions: 8,
     benefits: [
-      "8 SPA 45 Min + Therapy + Shower",
-      "1 Jacuzzi / 1 Hamam included",
+      "8 SPA sessions",
+      "45 Min Therapy + 15 Min Shower",
+      "1 Jacuzzi + 1 Hamam Include",
     ],
   },
   {
-    name: "Cindrella Diamond",
+    name: "Cream/Gel/Premium Oil Therapy",
     price: 14999,
-    durationMonths: 12,
+    timing: "60 Min.",
+    spa_sessions: 8,
+    jacuzzi: 2,
+    hamam: 2,
+    therapy_details: "45 Min. Therapy + 15 Min. Shower",
+    therapy_type: "Cream/Gel/Premium Oil Therapy",
+    durationMonths: 6,
+    sessions: 8,
     benefits: [
-      "Full package: multiple SPA sessions",
-      "1-2 Jacuzzi / Hamam depending on plan",
+      "8 SPA sessions",
+      "45 Min Therapy + 15 Min Shower",
+      "2 Jacuzzi + 2 Hamam Include",
     ],
   },
   {
-    name: "Cindrella Ultimate",
+    name: "Cream/Gel/Premium Oil Therapy",
     price: 16999,
+    timing: "60 Min.",
+    spa_sessions: 10,
+    jacuzzi: 2,
+    hamam: 2,
+    therapy_details: "45 Min. Therapy + 15 Min. Shower",
+    therapy_type: "Cream/Gel/Premium Oil Therapy",
     durationMonths: 12,
-    benefits: ["10 SPA 60 Min sessions", "2 Jacuzzi + 2 Hamam included"],
+    sessions: 10,
+    benefits: [
+      "10 SPA sessions",
+      "45 Min Therapy + 15 Min Shower",
+      "2 Jacuzzi + 2 Hamam Include",
+    ],
   },
 ];
 
@@ -177,19 +215,6 @@ async function run() {
       useUnifiedTopology: true,
     });
     console.log("Connected.");
-
-    // Upsert user
-    const userData = {
-      email: "cindrellathefamilyspa@gmail.com",
-      password: "cindrellathefamilyspa744",
-    };
-    const userExists = await User.findOne({ email: userData.email });
-    if (!userExists) {
-      const user = await User.create(userData);
-      console.log(`Created user: ${user.email}`);
-    } else {
-      console.log(`User already exists: ${userData.email}`);
-    }
 
     // Upsert services
     for (const s of services) {

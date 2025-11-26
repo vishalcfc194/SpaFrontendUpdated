@@ -13,15 +13,12 @@ npm install
 
 2. Configure environment
 
-Create a `.env` file with these values:
+Create a `.env` file (a sample is included) with these values:
 
 ```
 PORT=5000
 MONGO_URI=<your MongoDB Atlas connection string>
-JWT_SECRET=<your-secret-key-for-jwt-tokens>
 ```
-
-**Note:** Make sure to set a strong JWT_SECRET in production. You can generate one using any random string generator.
 
 3. Start server in development
 
@@ -31,12 +28,6 @@ npm run dev
 
 API endpoints are mounted under `/api`:
 
-**Authentication:**
-- `POST /api/auth/register` - register new user
-- `POST /api/auth/login` - login user
-- `GET /api/auth/me` - get current user (protected)
-
-**Protected Endpoints:**
 - `GET /api/services` - list services
 - `POST /api/services` - create service
 - `GET /api/staff` - list staff

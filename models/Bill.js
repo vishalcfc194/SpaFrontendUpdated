@@ -6,8 +6,14 @@ const BillItemSchema = new mongoose.Schema({
   service: { type: mongoose.Schema.Types.ObjectId, ref: "Service" },
   membership: { type: mongoose.Schema.Types.ObjectId, ref: "Membership" },
   membershipName: { type: String },
+  membershipId: { type: mongoose.Schema.Types.ObjectId, ref: "Membership" },
+  title: { type: String },
   quantity: { type: Number, default: 1 },
   price: { type: Number, required: true },
+  sessions: { type: Number, default: 0 },
+  spa_sessions: { type: Number, default: 0 },
+  jacuzzi: { type: Number, default: 0 },
+  hamam: { type: Number, default: 0 },
 });
 
 const BillSchema = new mongoose.Schema({
@@ -16,15 +22,8 @@ const BillSchema = new mongoose.Schema({
   clientPhone: { type: String },
   clientAddress: { type: String },
   staff: { type: mongoose.Schema.Types.ObjectId, ref: "Staff" },
-  staffName: { type: String },
+  membershipPurchaseId: { type: mongoose.Schema.Types.ObjectId, ref: "Bill" },
   items: [BillItemSchema],
-  // subtotal before discount (derived from items)
-  subtotal: { type: Number },
-  // percent discount applied to subtotal (0-100)
-  discountPercent: { type: Number, default: 0 },
-  // absolute discount amount (derived)
-  discountAmount: { type: Number, default: 0 },
-  // final payable total after discount
   total: { type: Number, required: true },
   paid: { type: Boolean, default: false },
   // optional appointment/service window
