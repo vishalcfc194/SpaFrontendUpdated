@@ -4,7 +4,11 @@ const mongoose = require("mongoose");
 
 exports.getAllBills = async (req, res) => {
   try {
+    // Sort bills by scheduled billing date (`dateFrom`) descending so the
+    // billing UI shows bills ordered by their billing date. Fallback to
+    // `timeFrom` (if provided), then `createdAt`, then `_id` for stability.
     const bills = await Bill.find()
+      .sort({ dateFrom: -1, timeFrom: -1, createdAt: -1, _id: -1 })
       .populate("client")
       .populate("staff")
       .populate("items.service")

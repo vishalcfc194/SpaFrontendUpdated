@@ -8,6 +8,7 @@
     "seed": "node scripts/seed.js"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "@reduxjs/toolkit": "^2.9.2",
     "axios": "^1.13.0",
     "cors": "^2.8.5",
