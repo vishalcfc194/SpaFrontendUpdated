@@ -63,8 +63,91 @@ exports.create = async (req, res) => {
       notes,
     } = req.body;
 
+    let clientId = client;
+
+    // Validate and resolve client ID
+    // If client is not a valid ObjectId, try to find by name via membershipBill
+    if (!clientId || !require("mongoose").Types.ObjectId.isValid(clientId)) {
+      try {
+        const bill = await require("../models/Bill").findById(membershipBill);
+        if (bill && bill.clientName) {
+          // Try to find client by name
+          const foundClient = await Client.findOne({
+            name: bill.clientName,
+          });
+          if (foundClient) {
+            clientId = foundClient._id;
+          }
+        }
+      } catch (e) {
+        // continue
+      }
+    }
+
+    // Final validation: client must be a valid ObjectId
+    if (!clientId || !require("mongoose").Types.ObjectId.isValid(clientId)) {
+      // try more advanced resolution: case-insensitive name match or phone
+      try {
+        const bill = await require("../models/Bill").findById(membershipBill);
+        if (bill) {
+          const name = bill.clientName && String(bill.clientName).trim();
+          const phone = bill.clientPhone && String(bill.clientPhone).trim();
+
+          if (name) {
+            // case-insensitive exact name match
+            const foundByName = await Client.findOne({
+              name: {
+                $regex: `^${name.replace(
+                  /[-\\/\\^$*+?.()|[\]{}]/g,
+                  "\\$&"
+                )} $`.replace(/ $/, "$"),
+                $options: "i",
+              },
+            });
+            if (foundByName) clientId = foundByName._id;
+            else {
+              // try simpler case-insensitive contains match
+              const foundContains = await Client.findOne({
+                name: { $regex: new RegExp(name, "i") },
+              });
+              if (foundContains) clientId = foundContains._id;
+            }
+          }
+
+          if (!clientId && phone) {
+            const foundByPhone = await Client.findOne({ phone });
+            if (foundByPhone) clientId = foundByPhone._id;
+          }
+
+          // If still not found but we have a client name, create a new client record
+          if (!clientId && name) {
+            const newClient = new Client({
+              name,
+              phone: phone || undefined,
+              address: bill.clientAddress || undefined,
+            });
+            await newClient.save();
+            clientId = newClient._id;
+            console.log(
+              "Auto-created client from bill.clientName:",
+              newClient._id
+            );
+          }
+        }
+      } catch (e) {
+        console.error("Error resolving client from bill:", e.message || e);
+      }
+    }
+
+    if (!clientId || !require("mongoose").Types.ObjectId.isValid(clientId)) {
+      return res.status(400).json({
+        error:
+          "Unable to resolve client ID. Please ensure the client exists in the system.",
+      });
+    }
+
     const newService = new ClientMembershipService({
-      client,
+      client: clientId,
       membership,
       membershipBill,
       serviceName,
